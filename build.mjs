@@ -2460,9 +2460,19 @@ if (["bycomfortline.com", "www.bycomfortline.com"].includes(location.hostname)) 
 }
 </script>`;
 
+const clarityTag = `<script type="text/javascript">
+if (["bycomfortline.com", "www.bycomfortline.com"].includes(location.hostname)) {
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zodo92ja27");
+}
+</script>`;
+
 async function put(relative, content) {
   if (relative.endsWith(".html")) {
-    content = content.replace("</head>", googleAnalyticsTag + "</head>");
+    content = content.replace("</head>", googleAnalyticsTag + clarityTag + "</head>");
   }
   const file = join(out, relative);
   await mkdir(dirname(file), { recursive: true });
