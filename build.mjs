@@ -595,7 +595,7 @@ function cityRouteSeo(lang, key) {
     const minivan = routeFares.warsaw[4][0];
     const priceAnswer = `Эконом — от ${economy} €, минивэн «Комфорт» — от ${minivan} € за автомобиль в одну сторону. Оплата в белорусских рублях. Итоговую сумму менеджер подтвердит по дате, адресам и багажу.`;
     return { ...seo,
-      title: `Трансфер Варшава — Минск от ${economy} € за автомобиль | ComfortLine`,
+      title: `Трансфер Варшава — Минск: такси от ${economy} € | ComfortLine`,
       h1: "Индивидуальный трансфер Варшава — Минск",
       description: `Трансфер из Варшавы в Минск от ${economy} € за автомобиль. Подача по адресу, у вокзала Warszawa Centralna или в аэропортах Шопен и Модлин. Оплата в BYN.`,
       intro: `Заберём вас у дома, в отеле или у вокзала Warszawa Centralna и довезём до вашего адреса в Минске. Ориентир за машину экономкласса в одну сторону — от ${economy} € (от ${byn.toLocaleString("ru")} BYN). Оплата в BYN. Если прилетаете в Варшаву, укажите аэропорт — Шопен (WAW) или Модлин (WMI).`,
@@ -2335,6 +2335,20 @@ function geoLocationPage(lang,place) {
     ogImage:heritagePhotoPublicUrl(heritageForRoute(place,"minsk"))});
 }
 
+function cityPickupLinks(lang, key) {
+  const russian = lang === "ru";
+  const airports = key === "warsaw" ? [["waw", "Шопен (WAW)"], ["wmi", "Модлин (WMI)"]] :
+    [["vno", russian ? "Аэропорт Вильнюса (VNO)" : "Vilnius Airport (VNO)"]];
+  const city = key === "warsaw" ? "Варшавы" : "Вильнюса";
+  const airportLinks = airports.map(([id, label]) => `<a href="${geoPath(lang,id)}">${label}</a>`).join(" · ");
+  return `<nav class="section geo-related" aria-label="${russian ? "Планирование поездки" : "Plan your pickup"}">
+    <h2>${russian ? "Откуда вы едете?" : "Where are you starting from?"}</h2>
+    <p><a href="#pickup-options">${russian ? "Из города: адрес или вокзал" : "City pickup: address or station"}</a> ·
+    <a href="#city-route-fares">${russian ? "Цены на такси из " + city + " в Минск" : "Vilnius to Minsk taxi fares"}</a></p>
+    <p>${russian ? "Прилетаете самолётом? Выберите место встречи:" : "Arriving by plane? Choose your airport pickup:"} ${airportLinks}</p>
+  </nav>`;
+}
+
 function routePage(lang, key) {
   const l = locale[lang], r = routes[key];
   const canonical = `${base}${routePath(lang, key)}`;
@@ -2349,7 +2363,8 @@ function routePage(lang, key) {
   const body = `${header(lang, "route", key)}<main>
     <section class="atlas-hero"><div class="atlas-shell"><div class="atlas-copy"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${l.home}">${esc(l.nav.routes)}</a><span>/</span><span>${esc(l.routeNames[key])}</span></nav><span class="eyebrow light">${esc(l.kicker)}</span><h1>${esc(h1)}</h1><p>${esc(seo.intro)}</p></div>${atlasPlate(lang,origin)}${quickBooking(lang,key)}</div></section>
     ${trustStrip(l)}
-    ${fareTable(lang,key)}
+    ${((lang === "ru" && key === "warsaw") || (key === "vilnius" && ["ru","en"].includes(lang)))
+      ? cityPickupLinks(lang,key) + `<div id="city-route-fares">${fareTable(lang,key)}</div>` : fareTable(lang,key)}
     ${key === "vilnius" ? vilniusTripPlanner(lang,key) : ""}
     ${lang === "ru" && key === "vilnius" ? `<section class="section" aria-labelledby="airport-review-title">
       <h2 id="airport-review-title">Отзыв о встрече в аэропорту</h2>
@@ -2408,9 +2423,12 @@ function gateway() {
   const links = Object.entries(locale).map(([code,l]) => `<a href="/${code}/"><span>${code.toUpperCase()}</span><strong>${l.label}</strong>${icons.arrow}</a>`).join("");
   const popular = [
     ["Warsaw to Minsk, Belarus · private taxi", routePath("en","warsaw")],
-    ["Vilnius Airport to Minsk · private transfer", routePath("en","vilnius") + "#airport-pickup"],
-    ["Riga Airport to Minsk · private car", routePath("en","riga") + "#airport-pickup"]
-  ].map(([title,link]) => `<a href="${link}">${esc(title)}</a>`).join("");
+    ["Vilnius to Minsk · private taxi", routePath("en","vilnius")],
+    ["Vilnius Airport to Minsk · airport transfer", geoPath("en","vno")],
+    ["Трансфер Вильнюс — Минск", routePath("ru","vilnius"), "ru"],
+    ["Такси Варшава — Минск", routePath("ru","warsaw"), "ru"],
+    ["Riga Airport to Minsk · private car", geoPath("en","rix")]
+  ].map(([title,link,lang]) => `<a href="${link}"${lang ? ` lang="${lang}"` : ""}>${esc(title)}</a>`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Private Transfers to Minsk, Belarus | byComfortLine</title>
     <meta name="description" content="Request private transfers to Minsk, Belarus from Warsaw, Vilnius, Riga and their airports. Choose your language, route and pickup location.">
@@ -2507,7 +2525,7 @@ const sitemapEntries = [
     const alts=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+guidePath(code)}"/>`).join("");
     return `<url><loc>${url}</loc><lastmod>2026-11-03</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+guidePath("en")}"/></url>`;
   }),
-  `<url><loc>${base}/</loc><lastmod>${seoLastmod}</lastmod></url>`,
+  `<url><loc>${base}/</loc><lastmod>2026-12-05</lastmod></url>`,
   ...Object.keys(locale).map(lang => `<url><loc>${base}/${lang}/</loc><lastmod>${seoLastmod}</lastmod>${Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}/${code}/"/>`).join("")}<xhtml:link rel="alternate" hreflang="x-default" href="${base}/"/></url>`),
   ...Object.keys(locale).map(lang=>{
     const url=base+destinationIndexPath(lang);
@@ -2539,7 +2557,7 @@ const sitemapEntries = [
   ...Object.keys(routes).flatMap(key => Object.keys(locale).map(lang => {
     const url = `${base}${routePath(lang, key)}`;
     const localized = Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}${routePath(code, key)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${((lang === "ru" && key === "warsaw") || (key === "vilnius" && ["ru","en"].includes(lang))) ? "2026-12-05" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
   }))
 ];
 
