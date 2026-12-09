@@ -5,9 +5,9 @@ Do not interpret this source-level audit as verification of live Cloudflare resp
 
 | Measure | Count |
 |---|---:|
-| Canonical transfer/destination URLs checked | 1499 |
+| Canonical transfer/destination URLs checked | 1534 |
 | Editorial pages excluded from destination-photo audit | 42 |
-| With real self-hosted destination image | 1499 |
+| With real self-hosted destination image | 1534 |
 | Missing matching destination photo | 0 |
 | Distinct photographed landmarks used | 14 |
 
@@ -20,7 +20,7 @@ Do not interpret this source-level audit as verification of live Cloudflare resp
 | gomel | 126 |
 | grodno | 126 |
 | lida | 126 |
-| minsk | 365 |
+| minsk | 400 |
 | mogilev | 126 |
 | msq | 126 |
 | pinsk | 126 |
@@ -30,12 +30,12 @@ Do not interpret this source-level audit as verification of live Cloudflare resp
 
 | Language | Canonical URLs |
 |---|---:|
-| de | 214 |
-| en | 215 |
-| fr | 214 |
-| lt | 214 |
-| lv | 214 |
-| pl | 214 |
-| ru | 214 |
+| de | 219 |
+| en | 220 |
+| fr | 219 |
+| lt | 219 |
+| lv | 219 |
+| pl | 219 |
+| ru | 219 |
 
 For each URL, find the exact image path, creative credit and source in `dist/landing-image-coverage.json`.
