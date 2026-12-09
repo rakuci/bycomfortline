@@ -71,18 +71,18 @@ jobs:
         run: node scripts/check-travel-guide-submission.mjs
       - name: Create a canonical-URL-to-image coverage and provenance report
         run: node scripts/landing_image_report.mjs
-      - name: Check all 1,499 transfer landing URLs and verified image coverage
+      - name: Check all 1,534 transfer landing URLs and verified image coverage
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const info=JSON.parse(fs.readFileSync('dist/landing-image-coverage.json','utf8'));
-          if(info.summary.totalLandingUrls!==1499 ||
-             info.summary.coveredLandingUrls!==1499 ||
+          if(info.summary.totalLandingUrls!==1534 ||
+             info.summary.coveredLandingUrls!==1534 ||
              info.summary.missingDestinationPhotos!==0)
             throw Error('Unpictured landing URLs found; refusing to publish');
           if(info.pages.some(page=>!page.image.startsWith('/assets/')||!page.alt))
             throw Error('Missing local image path or useful alt text');
-          console.log('Approved all 1,499 landing photographs.');
+          console.log('Approved all 1,534 landing photographs.');
           JS
       - name: Commit generated pages and image coverage evidence
         run: |

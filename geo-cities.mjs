@@ -599,4 +599,127 @@ export const geoCities = [
     },
     "parent": "warsaw"
   }
+,
+
+  {
+    "id": "tallinn",
+    "type": "city",
+    "country": "EE",
+    "names": {
+      "en": "Tallinn",
+      "ru": "Таллин",
+      "pl": "Tallinn",
+      "lt": "Talinas",
+      "lv": "Tallina",
+      "de": "Tallinn",
+      "fr": "Tallinn"
+    },
+    "pickup": {
+      "en": "For chauffeur pickup, specify the address or meeting point: Balti Jaam · Tallinn Airport (TLL) · D-Terminal.",
+      "ru": "Для встречи с водителем уточните адрес или место подачи: Balti Jaam · Tallinn Airport (TLL) · D-Terminal.",
+      "pl": "Podaj kierowcy dokładny adres lub miejsce odbioru: Balti Jaam · Tallinn Airport (TLL) · D-Terminal.",
+      "lt": "Vairuotojui nurodykite adresą arba susitikimo vietą: Balti Jaam · Tallinn Airport (TLL) · D-Terminal.",
+      "lv": "Norādiet vadītājam adresi vai tikšanās vietu: Balti Jaam · Tallinn Airport (TLL) · D-Terminal.",
+      "de": "Geben Sie dem Fahrer die Adresse oder den Treffpunkt an: Balti Jaam · Tallinn Airport (TLL) · D-Terminal.",
+      "fr": "Indiquez au chauffeur votre adresse ou le point de rendez-vous: Balti Jaam · Tallinn Airport (TLL) · D-Terminal."
+    },
+    "parent": "riga"
+  },
+  {
+    "id": "tartu",
+    "type": "city",
+    "country": "EE",
+    "names": {
+      "en": "Tartu",
+      "ru": "Тарту",
+      "pl": "Tartu",
+      "lt": "Tartu",
+      "lv": "Tartu",
+      "de": "Tartu",
+      "fr": "Tartu"
+    },
+    "pickup": {
+      "en": "For chauffeur pickup, specify the address or meeting point: Tartu raudteejaam · Raekoja plats.",
+      "ru": "Для встречи с водителем уточните адрес или место подачи: Tartu raudteejaam · Raekoja plats.",
+      "pl": "Podaj kierowcy dokładny adres lub miejsce odbioru: Tartu raudteejaam · Raekoja plats.",
+      "lt": "Vairuotojui nurodykite adresą arba susitikimo vietą: Tartu raudteejaam · Raekoja plats.",
+      "lv": "Norādiet vadītājam adresi vai tikšanās vietu: Tartu raudteejaam · Raekoja plats.",
+      "de": "Geben Sie dem Fahrer die Adresse oder den Treffpunkt an: Tartu raudteejaam · Raekoja plats.",
+      "fr": "Indiquez au chauffeur votre adresse ou le point de rendez-vous: Tartu raudteejaam · Raekoja plats."
+    },
+    "parent": "riga"
+  },
+  {
+    "id": "narva",
+    "type": "city",
+    "country": "EE",
+    "names": {
+      "en": "Narva",
+      "ru": "Нарва",
+      "pl": "Narwa",
+      "lt": "Narva",
+      "lv": "Narva",
+      "de": "Narva",
+      "fr": "Narva"
+    },
+    "pickup": {
+      "en": "For chauffeur pickup, specify the address or meeting point: Narva raudteejaam · Peetri plats.",
+      "ru": "Для встречи с водителем уточните адрес или место подачи: Narva raudteejaam · Peetri plats.",
+      "pl": "Podaj kierowcy dokładny adres lub miejsce odbioru: Narva raudteejaam · Peetri plats.",
+      "lt": "Vairuotojui nurodykite adresą arba susitikimo vietą: Narva raudteejaam · Peetri plats.",
+      "lv": "Norādiet vadītājam adresi vai tikšanās vietu: Narva raudteejaam · Peetri plats.",
+      "de": "Geben Sie dem Fahrer die Adresse oder den Treffpunkt an: Narva raudteejaam · Peetri plats.",
+      "fr": "Indiquez au chauffeur votre adresse ou le point de rendez-vous: Narva raudteejaam · Peetri plats."
+    },
+    "parent": "riga"
+  },
+  {
+    "id": "parnu",
+    "type": "city",
+    "country": "EE",
+    "names": {
+      "en": "Pärnu",
+      "ru": "Пярну",
+      "pl": "Parnawa",
+      "lt": "Pernu",
+      "lv": "Pērnava",
+      "de": "Pärnu",
+      "fr": "Pärnu"
+    },
+    "pickup": {
+      "en": "For chauffeur pickup, specify the address or meeting point: Pärnu bussijaam · Rüütli tänav.",
+      "ru": "Для встречи с водителем уточните адрес или место подачи: Pärnu bussijaam · Rüütli tänav.",
+      "pl": "Podaj kierowcy dokładny adres lub miejsce odbioru: Pärnu bussijaam · Rüütli tänav.",
+      "lt": "Vairuotojui nurodykite adresą arba susitikimo vietą: Pärnu bussijaam · Rüütli tänav.",
+      "lv": "Norādiet vadītājam adresi vai tikšanās vietu: Pärnu bussijaam · Rüütli tänav.",
+      "de": "Geben Sie dem Fahrer die Adresse oder den Treffpunkt an: Pärnu bussijaam · Rüütli tänav.",
+      "fr": "Indiquez au chauffeur votre adresse ou le point de rendez-vous: Pärnu bussijaam · Rüütli tänav."
+    },
+    "parent": "riga"
+  },
+  {
+    "id": "kohtla-jarve",
+    "type": "city",
+    "country": "EE",
+    "names": {
+      "en": "Kohtla-Järve",
+      "ru": "Кохтла-Ярве",
+      "pl": "Kohtla-Järve",
+      "lt": "Kohtla Jervė",
+      "lv": "Kohtla-Jerve",
+      "de": "Kohtla-Järve",
+      "fr": "Kohtla-Järve"
+    },
+    "pickup": {
+      "en": "For chauffeur pickup, specify the address or meeting point: Järve · Ahtme.",
+      "ru": "Для встречи с водителем уточните адрес или место подачи: Järve · Ahtme.",
+      "pl": "Podaj kierowcy dokładny adres lub miejsce odbioru: Järve · Ahtme.",
+      "lt": "Vairuotojui nurodykite adresą arba susitikimo vietą: Järve · Ahtme.",
+      "lv": "Norādiet vadītājam adresi vai tikšanās vietu: Järve · Ahtme.",
+      "de": "Geben Sie dem Fahrer die Adresse oder den Treffpunkt an: Järve · Ahtme.",
+      "fr": "Indiquez au chauffeur votre adresse ou le point de rendez-vous: Järve · Ahtme."
+    },
+    "parent": "riga"
+  }
+
 ];

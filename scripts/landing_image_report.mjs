@@ -28,7 +28,7 @@ const additionalServiceSlugs={
 const customServicePath=new RegExp("^/("+Object.keys(additionalServiceSlugs).join("|")+")/("+
   Object.values(additionalServiceSlugs).join("|")+")/$");
 const urls=canonicalUrls.filter(url=>{const path=new URL(url).pathname;return !editorialPath.test(path)&&!customServicePath.test(path);});
-assert.equal(urls.length,1499,"Expected 1,499 transfer/destination landing URLs (excluding editorial pages)");
+assert.equal(urls.length,1534,"Expected 1,534 transfer/destination landing URLs (excluding editorial pages)");
 const entries=[];
 for(const url of urls){
   const pathname=new URL(url).pathname;

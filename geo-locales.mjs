@@ -47,6 +47,7 @@ export const geoLocale = {
     "browseCities": "All cities",
     "selectOrigin": "Select this pickup location",
     "countryLabels": {
+      "EE": "Estonia",
       "PL": "Poland",
       "LT": "Lithuania",
       "LV": "Latvia",
@@ -104,6 +105,7 @@ export const geoLocale = {
     "browseCities": "Все города",
     "selectOrigin": "Выбрать эту точку подачи",
     "countryLabels": {
+      "EE": "Эстония",
       "PL": "Польша",
       "LT": "Литва",
       "LV": "Латвия",
@@ -161,6 +163,7 @@ export const geoLocale = {
     "browseCities": "Wszystkie miasta",
     "selectOrigin": "Wybierz to miejsce odbioru",
     "countryLabels": {
+      "EE": "Estonia",
       "PL": "Polska",
       "LT": "Litwa",
       "LV": "Łotwa",
@@ -218,6 +221,7 @@ export const geoLocale = {
     "browseCities": "Visi miestai",
     "selectOrigin": "Pasirinkti paėmimo vietą",
     "countryLabels": {
+      "EE": "Estija",
       "PL": "Lenkija",
       "LT": "Lietuva",
       "LV": "Latvija",
@@ -275,6 +279,7 @@ export const geoLocale = {
     "browseCities": "Visas pilsētas",
     "selectOrigin": "Izvēlēties šo saņemšanas vietu",
     "countryLabels": {
+      "EE": "Igaunija",
       "PL": "Polija",
       "LT": "Lietuva",
       "LV": "Latvija",
@@ -332,6 +337,7 @@ export const geoLocale = {
     "browseCities": "Alle Städte",
     "selectOrigin": "Diesen Abholort wählen",
     "countryLabels": {
+      "EE": "Estland",
       "PL": "Polen",
       "LT": "Litauen",
       "LV": "Lettland",
@@ -389,6 +395,7 @@ export const geoLocale = {
     "browseCities": "Toutes les villes",
     "selectOrigin": "Choisir ce lieu de départ",
     "countryLabels": {
+      "EE": "Estonie",
       "PL": "Pologne",
       "LT": "Lituanie",
       "LV": "Lettonie",

@@ -459,7 +459,9 @@ function trustStrip(l) {
 
 // Starting fares per vehicle for one-way journeys in either direction.
 // Source: ComfortLine's published city and airport tariffs, 24 November 2026.
+// Tallinn: published reference tariffs less EUR 1. NBRB EUR/BYN 3.3066, 2026-12-09.
 const routeFares = {
+  tallinn: [549,699,849,1149,699,899].map(eur => [eur, Math.round(eur * 3.3066 / 10) * 10]),
   vilnius: [[249,820], [299,990], [399,1320], [549,1810], [399,1320], [499,1650]],
   warsaw: [[399,1320], [499,1650], [649,2140], [799,2630], [549,1810], [699,2310]],
   riga: [[349,1150], [449,1480], [549,1810], [649,2140], [499,1650], [649,2140]],
@@ -1508,6 +1510,20 @@ function passengerReviewSection(lang,origin) {
 }
 
 function atlasPlate(lang, origin) {
+  if (origin.country === "EE") {
+    if (origin.id !== "tallinn") return atlasPlate(lang,{id:"minsk"});
+    const label = {
+  "en": "Council chamber of Tallinn Town Hall",
+  "ru": "Зал совета Таллинской ратуши",
+  "pl": "Sala rady w ratuszu w Tallinnie",
+  "lt": "Talino rotušės tarybos salė",
+  "lv": "Tallinas rātsnama domes zāle",
+  "de": "Ratssaal im Tallinner Rathaus",
+  "fr": "Salle du conseil de l’hôtel de ville de Tallinn"
+}[lang];
+    const file = "Tallinna_raekoja_raesaal._Tallinn_Town_Hall_Council_Chamber.jpg";
+    return `<figure class="atlas-landmark"><img src="/assets/tallinn-council.webp" width="960" height="537" alt="${esc(label)}"><figcaption><strong>${esc(label)}</strong><small><a href="https://commons.wikimedia.org/wiki/File:${file}">Raekoda</a> · <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · WebP</small></figcaption></figure>`;
+  }
   const city = airportCity[origin.id] || ({ber:"berlin",cdg:"paris",ory:"paris"})[origin.id] || origin.id;
   const winter = city === "vilnius";
   const photo = winter ? {
@@ -1831,7 +1847,7 @@ function destinationPage(lang,dest){
     {"@type":"ListItem","position":3,"name":to,"item":canonical}
   ]}
  ]};
- const byCountry=["PL","LT","LV","DE","FR"].map(country=>{
+ const byCountry=["PL","LT","LV","EE","DE","FR"].map(country=>{
   const from=featuredOrigins.filter(origin=>origin.country===country);
   return !from.length?"":`<section class="dest-origin-group">
     <h3>${esc(geoLocale[lang].countryLabels[country])}</h3>
@@ -1994,7 +2010,7 @@ function geoText(template, variables) {
 
 function geoCountryGroups(lang, items, compact = false) {
   const t = geoLocale[lang];
-  const countryOrder = ["PL","LT","LV","DE","FR"];
+  const countryOrder = ["PL","LT","LV","EE","DE","FR"];
   return countryOrder.map(country=>{
     const subset = items.filter(place=>place.country===country);
     if(!subset.length)return "";
@@ -2226,20 +2242,20 @@ function geoLocationPage(lang,place) {
 
   const regional = regionalCountries.has(place.country);
   const locationFact = (isAirport ? place.facts : place.pickup)[lang];
-  const fareKey = airportFareRoutes[place.id];
-  const fareSummary = place.id === "vno" && vilniusSearchCopy[lang] ? vilniusSummary(lang,true)
+  const fareKey = place.id === "tallinn" ? "tallinn" : airportFareRoutes[place.id];
+  const fareSummary = place.id === "tallinn" ? { title: geoText(t.cityTitle,opts)+" · "+startingFare(lang,fareKey)+" | ComfortLine", description: geoText(t.cityH1,opts)+". "+startingFare(lang,fareKey)+". "+fareCopy[lang][4] } : place.id === "vno" && vilniusSearchCopy[lang] ? vilniusSummary(lang,true)
     : fareKey ? regionalFareSeo(lang,place,fareKey) : null;
   const title=fareSummary?.title ?? (geoText(isAirport?t.airportTitle:t.cityTitle,opts)+" | byComfortLine");
   const description=fareSummary?.description ?? (regional ? `${originLabel(lang,place)} → ${minskDestination.names[lang]}. ${locationFact}` : geoText(isAirport?t.airportMeta:t.cityMeta,opts));
   const h1=geoText(isAirport?t.airportH1:t.cityH1,opts);
   const canonical=base+geoPath(lang,place);
-  const parentRoute=routePath(lang,place.parent);
+  const parentRoute=place.country === "EE" ? l.home : routePath(lang,place.parent);
   const related=geoPlaces.filter(item=>item.country===place.country&&item.id!==place.id);
   const sameArea = item => Number(regional && (airportCity[item.id] === place.id || airportCity[place.id] === item.id));
   const countyLinks=related.sort((a,b)=>sameArea(b)-sameArea(a) || (a.type===b.type? a.names[lang].localeCompare(b.names[lang],lang) : a.type==="airport"?-1:1)).slice(0,8)
     .map(item=>`<a href="${geoPath(lang,item)}">${esc(item.names[lang])}${item.code?` · ${item.code}`:""}</a>`).join("");
   
-  const applicableAdvice=routeOfficialSources[place.parent] || [];
+  const applicableAdvice=place.country === "EE" ? [] : routeOfficialSources[place.parent] || [];
   const adviceLinks=applicableAdvice.map(([text,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`).join("");
   const official=isAirport?`<a class="geo-official-link" target="_blank" rel="noopener noreferrer" href="${esc(place.official)}">${esc(t.official)}</a>`:"";
   const extraLong=["DE","FR"].includes(place.country)
@@ -2277,14 +2293,14 @@ function geoLocationPage(lang,place) {
         </div>${atlasPlate(lang,place)}${quickBooking(lang,place.parent,name)}
       </div>
     </section>
-    ${airportFareRoutes[place.id] ? fareTable(lang,airportFareRoutes[place.id]) : ""}
+    ${fareKey ? fareTable(lang,fareKey) : ""}
     ${place.id === "vno" ? vilniusTripPlanner(lang,place.id) : ""}
     <section class="section geo-airport-landmark-section" aria-label="${esc(t.arrival)}">${landmarkImage}</section>
     <div class="geo-content-wrap section">
       <div class="geo-page-facts">
         <div><span>${esc(isAirport?t.airport:t.city)}</span><strong>${esc(name)}</strong></div>
         <div><span>${esc(l.fields.to)}</span><strong>${esc(t.arrival)}</strong></div>
-        <div><span>${esc(t.cost)}</span><strong>${airportFareRoutes[place.id] ? startingFare(lang,airportFareRoutes[place.id]) : esc(reverseJourneyCopy[lang].label)}</strong></div>
+        <div><span>${esc(t.cost)}</span><strong>${fareKey ? startingFare(lang,fareKey) : esc(reverseJourneyCopy[lang].label)}</strong></div>
       </div>
       <div class="geo-detail-grid">
         <article class="geo-detail-card geo-distinct">
@@ -2296,7 +2312,7 @@ function geoLocationPage(lang,place) {
         <article class="geo-detail-card">
           <span class="geo-card-index">02 · ${esc(t.cost)}</span>
           <h2>${esc(t.why)}</h2>
-          <p>${esc(t.whyText)}</p><p>${esc(t.costText)}</p>
+          <p>${esc(t.whyText)}</p><p>${esc(place.id === "tallinn" ? fareCopy[lang][4] : t.costText)}</p>
           ${extraLong}
         </article>
       </div>
@@ -2562,7 +2578,7 @@ const sitemapEntries = [
   ...geoPlaces.flatMap(place => Object.keys(locale).map(lang => {
     const url=base+geoPath(lang,place);
     const alternates=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+geoPath(code,place)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${seoLastmod}</lastmod>${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${base+geoPath("en",place)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${place.country === "EE" ? "2026-12-09" : seoLastmod}</lastmod>${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${base+geoPath("en",place)}"/></url>`;
   })),
   ...Object.keys(routes).flatMap(key => Object.keys(locale).map(lang => {
     const url = `${base}${routePath(lang, key)}`;

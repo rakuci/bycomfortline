@@ -20,7 +20,7 @@ assert(css.includes(".long-distance-hero")&&css.includes(".long-distance-teaser"
        css.includes("@media(max-width:650px)"),"Missing responsive long-distance CSS");
 const sitemapLocs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const yandexLocs=[...yandex.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-assert.equal(sitemapLocs.length,1541,"Expected 1,541 indexable canonical URLs");
+assert.equal(sitemapLocs.length,1576,"Expected 1,576 indexable canonical URLs");
 assert.deepEqual(sitemapLocs,yandexLocs,"Google and Yandex canonicals differ");
 
 const sampleRoutes={

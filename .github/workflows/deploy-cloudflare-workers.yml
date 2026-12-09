@@ -94,7 +94,7 @@ jobs:
           ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','image':'http://www.google.com/schemas/sitemap-image/1.1'}
           g=[row.findtext('s:loc',namespaces=ns) for row in root.findall('s:url',ns)]
           y=[row.findtext('s:loc',namespaces=ns) for row in yandex.findall('s:url',ns)]
-          assert len(g)==1541, f'Live canonical sitemap has {len(g)} URLs, expected 1541'
+          assert len(g)==1576, f'Live canonical sitemap has {len(g)} URLs, expected 1576'
           assert g==y, 'Live Google and Yandex sitemap URLs differ'
           service_slugs={
               'en':'long-distance-private-transfers','ru':'dalnie-transfery-ot-300-km',
