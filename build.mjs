@@ -479,7 +479,7 @@ const fareCopy = {
 
 const vilniusSearchCopy = {
   "ru": {
-    "cityTitle": "Такси Вильнюс — Минск: индивидуальный трансфер",
+    "cityTitle": "Такси Вильнюс — Минск: трансфер",
     "airportTitle": "Аэропорт Вильнюса (VNO) — Минск",
     "from": "от €",
     "cityLead": "Частное такси из Вильнюса в Минск",
@@ -599,9 +599,14 @@ function cityRouteSeo(lang, key) {
     return { ...seo,
       title: `Трансфер Варшава — Минск: такси от ${economy} € | ComfortLine`,
       h1: "Индивидуальный трансфер Варшава — Минск",
+      pickupText: "Если приезжаете поездом на Warszawa Centralna (Aleje Jerozolimskie 54), сообщите номер поезда, время прибытия и выход, у которого вас встретить. Если в билете указана Warszawa Zachodnia, укажите также, едете вы поездом или автобусом. Водитель согласует с вами место посадки у нужного вокзала.",
       description: `Трансфер из Варшавы в Минск от ${economy} € за автомобиль. Подача по адресу, у вокзала Warszawa Centralna или в аэропортах Шопен и Модлин. Оплата в BYN.`,
       intro: `Заберём вас у дома, в отеле или у вокзала Warszawa Centralna и довезём до вашего адреса в Минске. Ориентир за машину экономкласса в одну сторону — от ${economy} € (от ${byn.toLocaleString("ru")} BYN). Оплата в BYN. Если прилетаете в Варшаву, укажите аэропорт — Шопен (WAW) или Модлин (WMI).`,
-      faqs: seo.faqs.map(([q, a]) => [q, q === "Сколько стоит такси Варшава–Минск?" ? priceAnswer : a])
+      faqs: [
+        ["Сколько времени занимает поездка на такси из Варшавы в Минск?", "Расстояние между городами — около 550 км. Ориентир для планирования — 6–9 часов. Очередь на границе может значительно увеличить время в пути. Если в Минске вас ждёт поезд или самолёт, укажите время отправления и вокзал или аэропорт при заказе."],
+        ["Как рассчитать стоимость трансфера из Варшавы для четырёх человек?", `Минивэн «Комфорт» стоит от ${minivan} € за машину. Если разделить начальную цену на четверых, получится ${(minivan / 4).toLocaleString("ru")} € на человека. В заявке укажите количество чемоданов и детских кресел. Оплата только в BYN за весь автомобиль.`],
+        ...seo.faqs.map(([q, a]) => [q, q === "Сколько стоит такси Варшава–Минск?" ? priceAnswer : a])
+      ]
     };
   }
   const t = vilniusSearchCopy[lang];
@@ -617,8 +622,18 @@ function cityRouteSeo(lang, key) {
     ru: `Заберём вас у отеля, дома, железнодорожного или автобусного вокзала Вильнюса и довезём до вашего адреса в Минске. Ориентир за машину в одну сторону: эконом — от ${economy} €, минивэн «Комфорт» — от ${minivan} €. Итоговую сумму в BYN согласуем до поездки.`,
     en: `Book a private taxi from your Vilnius hotel, home, railway station or bus station to your address in Minsk. One-way fares start at €${economy} for an Economy car and €${minivan} for a Comfort minivan. We confirm the final fare in BYN before departure.`
   };
-  return { ...seo, title, description, intro: cityIntro[lang] || description, pickupText: t.stationPickup,
-    faqs: seo.faqs.map(([q, a]) => [q, q === t.priceQuestion ? answer : a]) };
+  const timing = {
+    ru: ["Сколько ехать на такси из Вильнюса в Минск?", "Между Вильнюсом и Минском около 175 км. Для планирования закладывайте 2,5–5 часов с дополнительным запасом на границу. Если вы едете к вылету из аэропорта Минск (MSQ), сообщите время вылета и выберите аэропорт вместо центра Минска."],
+    en: ["How long does a taxi from Vilnius to Minsk take?", "The city-to-city journey covers about 175 km. Allow roughly 2.5–5 hours and extra time for border queues. For a flight from Minsk National Airport (MSQ), select the airport as your destination and include your flight time so the driver can plan the pickup."]
+  };
+  const faqs = seo.faqs.map(([q, a]) => [q, q === t.priceQuestion ? answer : a]);
+  if (timing[lang]) faqs.unshift(timing[lang]);
+  const snippets = {
+    en: `Vilnius to Minsk taxi from €${economy} per car or €${minivan} for a private minivan. Pickup at your hotel, station or VNO airport. Final fare confirmed in BYN.`,
+    ru: `Трансфер Вильнюс — Минск от ${economy} € за машину, минивэн от ${minivan} €. Встреча у отеля, на вокзале или в аэропорту VNO. Оплата только в BYN.`
+  };
+  return { ...seo, title, description: snippets[lang] || description, intro: cityIntro[lang] || description, pickupText: t.stationPickup,
+    faqs };
 }
 
 function startingFare(lang, key) {
@@ -667,7 +682,10 @@ function routeCards(lang, current) {
   const l = locale[lang];
   return Object.keys(routes).filter(key => key !== current).map(key => {
     const r = routes[key];
-    return `<a class="route-card" href="${routePath(lang, key)}"><span class="route-card-top"><span>${esc(l.fromNames[key])}</span><span>${r.airport}</span></span><strong>${esc(l.routeNames[key])}</strong><span class="route-line"><i></i><i></i></span><span class="route-meta"><span>${r.distance}</span><span>${r.time}</span></span><span class="route-price">${startingFare(lang,key)}</span><span class="route-link">${esc(l.cardCta)} ${icons.arrow}</span></a>`;
+    const cardTitle = !current && lang === "ru" && ["vilnius","warsaw"].includes(key)
+      ? "Трансфер " + l.routeNames[key]
+      : !current && lang === "en" && key === "vilnius" ? "Vilnius to Minsk taxi" : l.routeNames[key];
+    return `<a class="route-card" href="${routePath(lang, key)}"><span class="route-card-top"><span>${esc(l.fromNames[key])}</span><span>${r.airport}</span></span><strong>${esc(cardTitle)}</strong><span class="route-line"><i></i><i></i></span><span class="route-meta"><span>${r.distance}</span><span>${r.time}</span></span><span class="route-price">${startingFare(lang,key)}</span><span class="route-link">${esc(l.cardCta)} ${icons.arrow}</span></a>`;
   }).join("");
 }
 
@@ -2373,22 +2391,24 @@ function routePage(lang, key) {
   const description = seo.description;
   const faqSchema = { "@type": "FAQPage", mainEntity: [...seo.faqs, ...l.faqs].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
   const schema = { "@context": "https://schema.org", "@graph": [businessSchema(lang, canonical), { "@type": "Service", name: h1, serviceType: "Private cross-border airport transfer and chauffeur-driven intercity taxi", description: seo.intro, provider: { "@id": base + "/#business" }, areaServed: [l.fromNames[key], "Minsk"], url: canonical }, { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: l.nav.routes, item: `${base}/${lang}/` }, { "@type": "ListItem", position: 2, name: l.routeNames[key], item: canonical }] }, faqSchema] };
+  const priorityRoute = (key === "vilnius" && ["ru","en"].includes(lang)) || (key === "warsaw" && lang === "ru");
+  if (priorityRoute) {
+    const service = schema["@graph"].find(item => item["@type"] === "Service");
+    const classes = fareCopy[lang][3].split("|");
+    service.offers = routeFares[key].map(([, byn], index) => ({
+      "@type": "Offer", name: classes[index], url: canonical + "#city-route-fares",
+      priceSpecification: { "@type": "PriceSpecification", minPrice: byn, priceCurrency: "BYN" }
+    }));
+  }
   const origin=coreOriginProfiles.find(place=>place.id===key);
   const heritage=heritagePhotoObject(lang,origin,"minsk");
   if(heritage)schema["@graph"].push(heritage);
   const body = `${header(lang, "route", key)}<main>
     <section class="atlas-hero"><div class="atlas-shell"><div class="atlas-copy"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${l.home}">${esc(l.nav.routes)}</a><span>/</span><span>${esc(l.routeNames[key])}</span></nav><span class="eyebrow light">${esc(l.kicker)}</span><h1>${esc(h1)}</h1><p>${esc(seo.intro)}</p></div>${atlasPlate(lang,origin)}${quickBooking(lang,key)}</div></section>
     ${trustStrip(l)}
-    ${((lang === "ru" && key === "warsaw") || (key === "vilnius" && ["ru","en"].includes(lang)))
+    ${priorityRoute
       ? cityPickupLinks(lang,key) + `<div id="city-route-fares">${fareTable(lang,key)}</div>` : fareTable(lang,key)}
     ${key === "vilnius" ? vilniusTripPlanner(lang,key) : ""}
-    ${lang === "ru" && key === "vilnius" ? `<section class="section" aria-labelledby="airport-review-title">
-      <h2 id="airport-review-title">Отзыв о встрече в аэропорту</h2>
-      <figure class="geo-detail-card">
-        <blockquote cite="https://comfortline.by/#reviews">«Нас встретили в аэропорту с табличкой, доехали быстро и дешево. Отличная организация трансфера.»</blockquote>
-        <figcaption>Евгений, Москва · Поездка в Минск компанией из шести человек. Аэропорт в отзыве не указан. <a href="https://comfortline.by/#reviews">Полный отзыв на comfortline.by</a></figcaption>
-      </figure>
-    </section>` : ""}
     <section class="section route-cultural-story" aria-label="${esc(destinationLabels[lang])}">
       ${heritagePhotoFigure(lang,origin,"minsk")}
     </section>
@@ -2552,7 +2572,7 @@ const sitemapEntries = [
     return `<url><loc>${url}</loc><lastmod>2026-11-03</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+guidePath("en")}"/></url>`;
   }),
   `<url><loc>${base}/</loc><lastmod>2026-12-05</lastmod></url>`,
-  ...Object.keys(locale).map(lang => `<url><loc>${base}/${lang}/</loc><lastmod>${seoLastmod}</lastmod>${Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}/${code}/"/>`).join("")}<xhtml:link rel="alternate" hreflang="x-default" href="${base}/"/></url>`),
+  ...Object.keys(locale).map(lang => `<url><loc>${base}/${lang}/</loc><lastmod>${["ru","en"].includes(lang) ? "2026-12-15" : seoLastmod}</lastmod>${Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}/${code}/"/>`).join("")}<xhtml:link rel="alternate" hreflang="x-default" href="${base}/"/></url>`),
   ...Object.keys(locale).map(lang=>{
     const url=base+destinationIndexPath(lang);
     const alternates=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+destinationIndexPath(code)}"/>`).join("");
@@ -2583,7 +2603,7 @@ const sitemapEntries = [
   ...Object.keys(routes).flatMap(key => Object.keys(locale).map(lang => {
     const url = `${base}${routePath(lang, key)}`;
     const localized = Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}${routePath(code, key)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${((lang === "ru" && key === "warsaw") || (key === "vilnius" && ["ru","en"].includes(lang))) ? "2026-12-05" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${((lang === "ru" && key === "warsaw") || (key === "vilnius" && ["ru","en"].includes(lang))) ? "2026-12-15" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
   }))
 ];
 
