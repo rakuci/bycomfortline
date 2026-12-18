@@ -1094,6 +1094,52 @@ function businessSchema(lang, url) {
 function renderBorderStoryCitation(text) {
   return esc(text).replace(/\[(\d{1,2})\]/g,(_,num)=>`<a class="guide-article-ref" href="#guide-source-${num}" aria-label="Source ${num}">[${num}]</a>`);
 }
+const tripAdvice = {
+  en: ["Private transfers to Minsk", "Choosing a vehicle", "Send the number of passengers and the dimensions of bulky items. Before booking, confirm the luggage space, waiting fees if your flight is delayed and cancellation terms."],
+  ru: ["Индивидуальные трансферы в Минск", "Как выбрать машину", "Укажите число пассажиров и размеры крупного багажа. Перед бронированием уточните, поместятся ли все вещи, сколько стоит ожидание при задержке рейса и как отменить заказ."],
+  pl: ["Prywatne transfery do Mińska", "Jak wybrać samochód", "Podaj liczbę pasażerów i wymiary dużego bagażu. Przed rezerwacją zapytaj o miejsce na walizki, koszt oczekiwania w razie opóźnienia lotu i warunki anulowania."],
+  lt: ["Privatūs pervežimai į Minską", "Kaip pasirinkti automobilį", "Nurodykite keleivių skaičių ir didelių daiktų matmenis. Prieš užsakydami pasitikslinkite, ar tilps bagažas, kiek kainuos laukimas vėluojant skrydžiui ir kokios yra atšaukimo sąlygos."],
+  lv: ["Privātie transfēri uz Minsku", "Kā izvēlēties automašīnu", "Norādiet pasažieru skaitu un lielās bagāžas izmērus. Pirms rezervācijas noskaidrojiet, vai pietiks vietas bagāžai, cik maksā gaidīšana lidojuma kavēšanās gadījumā un kādi ir atcelšanas noteikumi."],
+  de: ["Private Transfers nach Minsk", "Welches Fahrzeug passt?", "Nennen Sie die Personenzahl und die Maße sperriger Gepäckstücke. Klären Sie vor der Buchung den Platzbedarf, die Wartekosten bei Flugverspätung und die Stornobedingungen."],
+  fr: ["Transferts privés vers Minsk", "Quel véhicule choisir ?", "Indiquez le nombre de voyageurs et les dimensions des bagages encombrants. Avant de réserver, vérifiez la place disponible, les frais d’attente en cas de retard du vol et les conditions d’annulation."]
+};
+
+function minskLinks(lang, cities, airports = []) {
+  const links = cities.map(key =>
+    `<a href="${routePath(lang,key)}">${esc(locale[lang].routeNames[key])} · ${esc(startingFare(lang,key))}</a>`);
+  for (const id of airports) {
+    links.push(`<a href="${geoPath(lang,id)}">${esc(originLabel(lang,geoIds.get(id)))} → ${esc(minskDestination.names[lang])}</a>`);
+  }
+  return links.join(" · ");
+}
+
+function guideTransfers(lang, cities, airports) {
+  return `<aside class="guide-article-checklist"><h2>${esc(tripAdvice[lang][0])}</h2>
+    <p>${minskLinks(lang,cities,airports)}</p><p>${esc(fareCopy[lang][4])}</p></aside>`;
+}
+
+const vehicleHeadings = {
+  en: ["Vehicle","Seats","Suitcases"], ru: ["Автомобиль","Места","Чемоданы"],
+  pl: ["Samochód","Miejsca","Walizki"], lt: ["Automobilis","Vietos","Lagaminai"],
+  lv: ["Auto","Vietas","Koferi"], de: ["Fahrzeug","Sitzplätze","Koffer"],
+  fr: ["Véhicule","Places","Valises"]
+};
+
+function vehicleChoice(lang,key) {
+  const [,heading,advice] = tripAdvice[lang];
+  const columns = vehicleHeadings[lang].map(label => `<th scope="col">${esc(label)}</th>`).join("");
+  const rows = fleetCatalog.map(car =>
+    `<tr><th scope="row">${esc(car.name)}</th><td>${car.seats}</td><td>${car.bags}</td></tr>`).join("");
+  const whatsapp = socialChannels.find(channel => channel.id === "whatsapp").url;
+  const [quote, date, bags, address] = vilniusTripOptions[lang].slice(8);
+  const message = [locale[lang].routeNames[key],date + ": ",bookingLabels[lang].pickupAddress + ": ",bags + ": ",address + ": "].join("\n");
+  return `<section class="section route-fares"><h2>${esc(heading)}</h2>
+    <table><thead><tr>${columns}</tr></thead>
+    <tbody>${rows}</tbody></table><p>${esc(advice)}</p>
+    ${key === "warsaw" ? `<a class="button primary" href="${whatsapp}?text=${encodeURIComponent(message)}">${esc(quote)}</a>` : ""}
+  </section>`;
+}
+
 function borderStoryPage(lang) {
   const l=locale[lang], c=borderPassportArticle[lang];
   const canonical=base+borderStoryPath(lang);
@@ -1117,7 +1163,8 @@ function borderStoryPage(lang) {
       ${sections}
       <section class="guide-article-checklist" aria-label="${esc(c.checklist)}"><h2>${esc(c.checklist)}</h2><ul>${checklist}</ul></section>
       <section class="guide-article-sources" id="official-sources" aria-label="${esc(c.sources)}"><h2>${esc(c.sources)}</h2><ol>${sources}</ol></section>
-      <div class="guide-article-back"><a href="${guidePath(lang)}">← ${esc(c.back)}</a></div>
+      ${guideTransfers(lang,["warsaw"],["waw","wmi"])}
+    <div class="guide-article-back"><a href="${guidePath(lang)}">← ${esc(c.back)}</a></div>
     </div></article></main>${footer(l)}`;
   const schema={"@context":"https://schema.org","@graph":[
     businessSchema(lang,canonical),
@@ -1162,7 +1209,7 @@ function carStoryPage(lang){
     ${sections}
     <section class="guide-article-checklist" aria-label="${esc(c.checklist)}"><h2>${esc(c.checklist)}</h2><ul>${checklist}</ul></section>
     <section class="guide-article-sources" id="official-sources" aria-label="${esc(c.sources)}"><h2>${esc(c.sources)}</h2><ol>${sources}</ol></section>
-    <aside><p>${esc(vilniusPickupDetails[lang].guideNote)}</p><p><a href="${routePath(lang,"vilnius")}">${esc(vilniusPickupDetails[lang].cityTitle)}</a> · <a href="${geoPath(lang,"vno")}">${esc(vilniusPickupDetails[lang].airportTitle)}</a></p></aside>
+    ${guideTransfers(lang,["vilnius"],["vno"])}
     <div class="guide-article-back"><a href="${guidePath(lang)}">← ${esc(c.back)}</a></div>
   </div></article></main>${footer(l)}`;
   const schema={"@context":"https://schema.org","@graph":[businessSchema(lang,canonical),
@@ -1200,7 +1247,8 @@ function ikeaStoryPage(lang){
  ${sections}
  <section class="guide-article-checklist" aria-label="${esc(c.checklistTitle)}"><h2>${esc(c.checklistTitle)}</h2><ul>${checklist}</ul></section>
  <section class="guide-article-sources" id="official-sources" aria-label="${esc(c.sources)}"><h2>${esc(c.sources)}</h2><ol>${sources}</ol></section>
- <div class="guide-article-back"><a href="${guidePath(lang)}">← ${esc(c.back)}</a></div>
+ ${guideTransfers(lang,["vilnius","warsaw"])}
+    <div class="guide-article-back"><a href="${guidePath(lang)}">← ${esc(c.back)}</a></div>
  </div></article></main>${footer(l)}`;
  const schema={"@context":"https://schema.org","@graph":[businessSchema(lang,canonical),
  {"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":canonical},"headline":c.title,"description":c.description,
@@ -1238,7 +1286,8 @@ function cashStoryPage(lang){
       ${sections}
       <section class="guide-article-checklist" aria-label="${esc(cashChecklistHeading[lang])}"><h2>${esc(cashChecklistHeading[lang])}</h2><ul>${checklist}</ul></section>
       <section class="guide-article-sources" id="official-sources" aria-label="${esc(c.sources||cashSourcesHeading[lang])}"><h2>${esc(c.sources||cashSourcesHeading[lang])}</h2><ol>${sources}</ol></section>
-      <div class="guide-article-back"><a href="${guidePath(lang)}">← ${esc(c.back)}</a></div>
+      ${guideTransfers(lang,["vilnius","riga"])}
+    <div class="guide-article-back"><a href="${guidePath(lang)}">← ${esc(c.back)}</a></div>
     </div></article></main>${footer(l)}`;
   const schema={"@context":"https://schema.org","@graph":[businessSchema(lang,canonical),
     {"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":canonical},"headline":c.title,"description":c.description,
@@ -1724,14 +1773,20 @@ function returnTripInfo(lang,key) {
   </aside>`;
 }
 
+const sceneTranslations = {
+  de: { warsaw: "Warschauer Altstadt und Schlossplatz in Polen", vilnius: "Blick über die Altstadt von Vilnius in Litauen", riga: "Luftaufnahme des Doms und der Altstadt von Riga in Lettland" },
+  fr: { warsaw: "Vieille ville de Varsovie et place du Château royal en Pologne", vilnius: "Panorama de la vieille ville de Vilnius en Lituanie", riga: "Vue aérienne de la cathédrale et de la vieille ville de Riga en Lettonie" }
+};
+
 function routeScene(lang, key) {
   const scene = routeScenes[key];
+  const caption = scene.alt[lang] ?? sceneTranslations[lang]?.[key] ?? scene.alt.en;
   const note = scene.credit
     ? `<a href="${esc(scene.credit)}" target="_blank" rel="noopener noreferrer">${esc(scene.source)}</a>`
     : `<span>${esc(scene.source)}</span>`;
   return `<figure class="route-local-scene">
-    <img src="${esc(scene.src)}" width="1400" height="740" decoding="async" loading="lazy" alt="${esc(scene.alt[lang])}">
-    <figcaption><span>${esc(scene.alt[lang])}</span>${note}</figcaption>
+    <img src="${esc(scene.src)}" width="1400" height="740" decoding="async" loading="lazy" alt="${esc(caption)}">
+    <figcaption><span>${esc(caption)}</span>${note}</figcaption>
   </figure>`;
 }
 
@@ -1849,14 +1904,31 @@ function destinationIndexPage(lang){
    originOverride:"",destinationOverride:"",ogImage:cityPhotoPreviewUrl("minsk")});
 }
 
+const minskArrivals = {
+  pl: {
+    title: "Warszawa – Mińsk (Białoruś) i Wilno – Mińsk | ComfortLine",
+    heading: "Prywatny transfer do Mińska na Białorusi",
+    intro: "W Warszawie podaj miejsce odbioru przy dworcu Warszawa Centralna lub adres hotelu. Jeśli przylatujesz samolotem, wybierz Lotnisko Chopina (WAW) lub Modlin (WMI) i podaj numer lotu.",
+    cities: ["warsaw","vilnius"], airports: ["waw","wmi"]
+  },
+  lt: {
+    title: "Vilnius–Minskas taksi ir privatūs pervežimai | ComfortLine",
+    heading: "Privatus pervežimas į Minską iš Vilniaus ir Varšuvos",
+    intro: "Vilniuje nurodykite, kur jus pasitikti – prie geležinkelio stoties (Geležinkelio g. 16), autobusų stoties (Sodų g. 22) ar viešbučio. Jei atskrendate, pasirinkite Vilniaus oro uostą (VNO) ir įrašykite skrydžio numerį.",
+    cities: ["vilnius","warsaw"], airports: ["vno"]
+  }
+};
+
 function destinationPage(lang,dest){
  const l=locale[lang],ui=destinationLocale[lang],to=dest.names[lang],short=destSeoName(dest,lang),values={dest:short,to:short};
  const canonical=base+destinationPath(lang,dest);
- const title=localeWords(ui.hubTitle,values);
- const description=localeWords(ui.hubMeta,values);
- const intro=localeWords(ui.hubLead,values);
+ const arrival=dest.id==="minsk" && minskArrivals[lang];
+ const title=arrival?.title || localeWords(ui.hubTitle,values);
+ const heading=arrival?.heading || localeWords(ui.hubHeading,values);
+ const description=arrival ? heading + " · " + startingFare(lang,arrival.cities[0]) + ". " + fareCopy[lang][4] : localeWords(ui.hubMeta,values);
+ const intro=arrival?.intro || localeWords(ui.hubLead,values);
  const schema={"@context":"https://schema.org","@graph":[businessSchema(lang,canonical),
-  {"@type":"Service","name":localeWords(ui.hubHeading,values),"description":description,"url":canonical,
+  {"@type":"Service","name":heading,"description":description,"url":canonical,
     "serviceType":ui.service,"provider":{"@id":base+"/#business"},
     "areaServed":{"@type":"Place","name":to}},
   {"@type":"BreadcrumbList","itemListElement":[
@@ -1887,10 +1959,11 @@ function destinationPage(lang,dest){
     <nav class="breadcrumbs"><a href="${l.home}">${esc(l.nav.routes)}</a><span>/</span>
       <a href="${destinationIndexPath(lang)}">${esc(ui.section)}</a><span>/</span><span>${esc(to)}</span></nav>
     <span class="eyebrow light">${esc(ui.section)}</span>
-    <h1>${esc(localeWords(ui.hubHeading,values))}</h1>${cityPhotoFigure(lang,dest.id)}<p>${esc(intro)}</p>
+    <h1>${esc(heading)}</h1>${cityPhotoFigure(lang,dest.id)}<p>${esc(intro)}</p>
     <div class="hero-actions"><a href="#booking-dialog" class="button primary"
       data-open-booking aria-controls="booking-dialog" aria-haspopup="dialog">${esc(ui.booking)} ${icons.arrow}</a></div>
-    ${quickBooking(lang,"vilnius","",to)}
+    ${quickBooking(lang,arrival ? arrival.cities[0] : "vilnius",arrival ? null : "",to)}
+    ${arrival ? `<p>${minskLinks(lang,arrival.cities,arrival.airports)}</p><p>${esc(fareCopy[lang][4])}</p>` : ""}
   </div></section>
   <section class="section dest-local-guide" id="service">
     <div class="dest-guide-grid">
@@ -2408,6 +2481,7 @@ function routePage(lang, key) {
     ${trustStrip(l)}
     ${priorityRoute
       ? cityPickupLinks(lang,key) + `<div id="city-route-fares">${fareTable(lang,key)}</div>` : fareTable(lang,key)}
+    ${["vilnius","warsaw"].includes(key) ? vehicleChoice(lang,key) : ""}
     ${key === "vilnius" ? vilniusTripPlanner(lang,key) : ""}
     <section class="section route-cultural-story" aria-label="${esc(destinationLabels[lang])}">
       ${heritagePhotoFigure(lang,origin,"minsk")}
@@ -2549,22 +2623,22 @@ const sitemapEntries = [
   ...Object.keys(locale).map(lang=>{
     const url=base+cashStoryPath(lang);
     const alts=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+cashStoryPath(code)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>2026-11-03</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+cashStoryPath("en")}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>2026-12-18</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+cashStoryPath("en")}"/></url>`;
   }),
   ...Object.keys(locale).map(lang=>{
     const url=base+ikeaStoryPath(lang);
     const alts=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+ikeaStoryPath(code)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>2026-11-03</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+ikeaStoryPath("en")}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>2026-12-18</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+ikeaStoryPath("en")}"/></url>`;
   }),
   ...Object.keys(locale).map(lang=>{
     const url=base+carStoryPath(lang);
     const alts=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+carStoryPath(code)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>2026-11-03</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+carStoryPath("en")}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>2026-12-18</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+carStoryPath("en")}"/></url>`;
   }),
   ...Object.keys(locale).map(lang => {
     const url=base+borderStoryPath(lang);
     const alts=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+borderStoryPath(code)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>2026-11-03</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+borderStoryPath("en")}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>2026-12-18</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+borderStoryPath("en")}"/></url>`;
   }),
   ...Object.keys(locale).map(lang => {
     const url=base+guidePath(lang);
@@ -2581,7 +2655,7 @@ const sitemapEntries = [
   ...belarusDestinations.flatMap(dest=>Object.keys(locale).map(lang=>{
     const url=base+destinationPath(lang,dest);
     const alternates=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+destinationPath(code,dest)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${seoLastmod}</lastmod>${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${base+destinationPath("en",dest)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${dest.id==="minsk" && minskArrivals[lang] ? "2026-12-18" : seoLastmod}</lastmod>${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${base+destinationPath("en",dest)}"/></url>`;
   })),
   ...belarusDestinations.filter(dest=>dest.id!=="minsk").flatMap(dest=>
     featuredOrigins.flatMap(origin=>Object.keys(locale).map(lang=>{
@@ -2603,7 +2677,7 @@ const sitemapEntries = [
   ...Object.keys(routes).flatMap(key => Object.keys(locale).map(lang => {
     const url = `${base}${routePath(lang, key)}`;
     const localized = Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}${routePath(code, key)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${((lang === "ru" && key === "warsaw") || (key === "vilnius" && ["ru","en"].includes(lang))) ? "2026-12-15" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${["vilnius","warsaw"].includes(key) ? "2026-12-18" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
   }))
 ];
 
