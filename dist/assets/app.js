@@ -76,6 +76,7 @@
   window.visualViewport?.addEventListener("scroll", syncMobileDialogViewport, { passive: true });
 
   const bookingDialog = document.getElementById("booking-dialog");
+  const bookingLocations = new Map();
   function initializeLocationAutocomplete() {
     const dataNode = document.getElementById("location-autocomplete-data");
     if (!dataNode) return;
@@ -83,6 +84,7 @@
     try { catalog = JSON.parse(dataNode.textContent); }
     catch (error) { console.error("Location suggestions unavailable", error); return; }
     const entries = Array.isArray(catalog.entries) ? catalog.entries : [];
+    for (const entry of entries) bookingLocations.set(entry.label, entry.id);
     const words = catalog.text || {};
     const pickers = [...document.querySelectorAll("[data-location-picker]")];
     let activePicker = null;
@@ -571,8 +573,79 @@
     });
   });
 
+  // Only send catalog IDs. Both route inputs also accept private street addresses.
+  function bookingContext(form) {
+    const locationId = name => bookingLocations.get(form.elements.namedItem(name)?.value.trim()) || "other";
+    return {
+      pickup_location: locationId("fromPreset"),
+      dropoff_location: locationId("to"),
+      enquiry_language: form.dataset.lang || "en"
+    };
+  }
+
+  function trackBookingEvent(name, params) {
+    if (typeof window.gtag !== "function") return false;
+    try {
+      window.gtag("event", name, {
+        send_to: ["G-8KRPFYH7RZ", "G-4P26GE2YPD"],
+        ...params
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Contact clicks are expressions of interest, separate from accepted leads.
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link) return;
+    const channel = {
+      "tel:": "phone", "mailto:": "email", "viber:": "viber",
+      "wa.me": "whatsapp", "t.me": "telegram", "m.me": "messenger"
+    }[link.protocol === "https:" ? link.hostname : link.protocol];
+    if (channel) trackBookingEvent("contact_click", { contact_channel: channel });
+  }, true);
+
+  function confirmBooking(reference, context) {
+    // The booking API has confirmed acceptance. Never replay a lead on page load.
+    const marker = "comfortline-lead:" + reference;
+    try {
+      if (sessionStorage.getItem(marker)) {
+        window.location.assign("/thank-you/");
+        return;
+      }
+      sessionStorage.setItem(marker, "1");
+    } catch (_) { /* Storage is optional for the single submission path. */ }
+
+    let redirected = false;
+    function redirect() {
+      if (redirected) return;
+      redirected = true;
+      clearTimeout(fallback);
+      window.location.assign("/thank-you/");
+    }
+    const fallback = setTimeout(redirect, 900);
+    try {
+      window.dataLayer?.push({
+        event: "booking_enquiry_email_accepted",
+        enquiry_reference: reference,
+        enquiry_language: context.enquiry_language
+      });
+    } catch (_) { /* A third-party tag must never block confirmation. */ }
+    const queued = trackBookingEvent("generate_lead", {
+      ...context,
+      event_callback: redirect,
+      event_timeout: 800
+    });
+    if (!queued) redirect();
+  }
+
   document.querySelectorAll(".booking-form").forEach((form) => {
     let sending = false;
+    form.addEventListener("input", () => {
+      trackBookingEvent("booking_start", bookingContext(form));
+    }, { once: true });
     const phoneInput = form.elements.namedItem("phone");
     const status = form.querySelector(".booking-status");
 
@@ -633,6 +706,7 @@
       const message = status;
       const originalButtonMarkup = sendButton?.innerHTML || "";
       const payload = Object.fromEntries(new FormData(form).entries());
+      const context = bookingContext(form);
       payload.phone = phone;
       const lines = [...form.querySelectorAll("input[name], select[name], textarea[name]")]
         .filter((control) => control.name !== "website")
@@ -675,10 +749,13 @@
           // Keep only the language and reference when browser storage is unavailable.
           window.name = "comfortline-confirmation:" + lang + ":" + reference;
         }
-        if (Array.isArray(window.dataLayer)) {
-          window.dataLayer.push({ event: "booking_enquiry_email_accepted", enquiry_reference: reference, enquiry_language: lang });
-        }
-        window.location.assign("/thank-you/");
+        window.addEventListener("pageshow", (event) => {
+          if (!event.persisted) return;
+          sending = false;
+          if (message) message.hidden = true;
+          if (sendButton) { sendButton.disabled = false; sendButton.innerHTML = originalButtonMarkup; }
+        }, { once: true });
+        confirmBooking(reference, context);
       } catch (error) {
         // Keep all entered details and explain validation vs email-service errors.
         const code = error?.message;
@@ -698,7 +775,7 @@
         }
         showBookingError(explanation || form.dataset.sendError || "Email sending failed. Please try again.");
       } finally {
-        sending = false;
+        if (!accepted) sending = false;
         if (!accepted && sendButton) { sendButton.disabled = false; sendButton.innerHTML = originalButtonMarkup; }
       }
     });
