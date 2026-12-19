@@ -590,8 +590,49 @@ function countryDepartures(lang, origin) {
   return `<section class="section geo-related"><h2>${esc(regionalCopy[lang][1])} · ${esc(geoLocale[lang].countryLabels[origin.country])}</h2>${groups.join("")}</section>`;
 }
 
+const airportNames = {
+  vno: ["Вильнюса", "Vilnius"], waw: ["Варшавы Шопен", "Warsaw Chopin"],
+  wmi: ["Варшавы Модлин", "Warsaw Modlin"], rix: ["Риги", "Riga"]
+};
+function airportPlan(lang,id) {
+  if (!Object.hasOwn(airportNames,id) || !["ru","en"].includes(lang)) return null;
+  const ru = lang === "ru", code = id.toUpperCase(), key = airportFareRoutes[id];
+  const price = routeFares[key][0][0], van = routeFares[key][4][0];
+  const [local,english] = airportNames[id];
+  const other = {waw:"wmi",wmi:"waw"}[id];
+  const city = {vilnius:["Вильнюса","Vilnius"],warsaw:["Варшавы","Warsaw"],riga:["Риги","Riga"]}[key];
+  const pickup = {
+    vno: ["Если часть группы приезжает поездом, укажите, кто ждёт в аэропорту, а кто на вокзале Вильнюса. Согласуйте вторую остановку до расчёта цены.", "If some passengers arrive by train, tell us who will be at VNO and who needs a pickup at Vilnius station. Confirm the extra stop before agreeing on the fare."],
+    waw: ["Проверьте код WAW в билете. Если прилёт в Шопен, а попутчики ждут у Warszawa Centralna, укажите оба места встречи.", "Check for WAW on your ticket. If you land at Chopin and others join at Warszawa Centralna, include both pickup points in your request."],
+    wmi: ["Если в билете указан WMI, выбирайте Модлин. Для рейса после полуночи укажите дату посадки в Польше, даже если вылет был накануне.", "Choose Modlin for a ticket marked WMI. For an arrival after midnight, give the landing date in Poland even if you took off the day before."],
+    rix: ["Для встречи в аэропорту укажите RIX. Если перед выездом в Минск нужно забрать багаж из отеля в Риге, добавьте его адрес как отдельную остановку.", "Use RIX for an airport pickup. If you need to collect bags at a Riga hotel before leaving for Minsk, include the hotel address as a separate stop."]
+  }[id];
+  const switchAirport = other ? `<p><a href="${geoPath(lang,other)}">${ru ? "Другой аэропорт Варшавы" : "Other Warsaw airport"} · ${airportNames[other][ru?0:1]} (${other.toUpperCase()})</a></p>` : "";
+  return {
+    title: ru ? `Трансфер из аэропорта ${local} (${code}) в Минск от ${price} €` : `${english} Airport (${code}) to Minsk taxi from €${price} | ComfortLine`,
+    description: ru ? `Такси из аэропорта ${local} (${code}) в Минск от ${price} € за машину, минивэн от ${van} €. Сообщите номер рейса и адрес в Минске. Оплата в BYN.` :
+      `Private transfer from ${english} Airport (${code}) to your Minsk address from €${price} per car or €${van} for a minivan. Send your flight number for pickup. Pay in BYN.`,
+    html: `<section class="section geo-related"><h2>${ru ? "Как договориться о встрече в" : "Arranging pickup at"} ${code}</h2>
+      <p>${pickup[ru?0:1]}</p><p>${ru ? "Пришлите номер рейса, местное время прилёта, количество пассажиров и чемоданов. До выезда согласуйте с водителем место встречи и итоговую стоимость в BYN." : "Send the flight number, local arrival time, passenger count and number of bags. Agree on a meeting point and the final BYN fare with the driver before departure."}</p>
+      ${switchAirport}<p><a href="${routePath(lang,key)}">${ru ? "Такси из центра " + city[0] + " в Минск" : city[1] + " city centre to Minsk by taxi"}</a></p></section>`
+  };
+}
+
 function cityRouteSeo(lang, key) {
   const seo = routeSeo[lang][key];
+  if ((lang === "en" && ["warsaw","riga"].includes(key)) || (lang === "ru" && key === "riga")) {
+    const price = routeFares[key][0][0], van = routeFares[key][4][0];
+    const city = key === "riga" ? "Riga" : "Warsaw";
+    const pickup = key === "riga" ? "your hotel, Riga Central Station or RIX airport" : "your hotel, Warszawa Centralna, Chopin (WAW) or Modlin (WMI)";
+    const description = lang === "ru" ? `Такси из Риги в Минск от ${price} € за автомобиль, минивэн от ${van} €. Встреча у отеля, на вокзале или в аэропорту RIX. Оплата в BYN.` :
+      `Private transfer from ${city} to Minsk from €${price} per car or €${van} for a minivan. Pickup at ${pickup}. Pay in BYN.`;
+    return { ...seo, description, intro:description,
+      title: lang === "ru" ? `Такси Рига — Минск от ${price} € за машину | ComfortLine` : `${city} to Minsk taxi from €${price} | Private transfer | ComfortLine`,
+      pickupText: lang === "ru" ? "Если приезжаете на Центральный вокзал Риги, сообщите номер поезда и время прибытия. Для встречи на автовокзале укажите рейс автобуса и согласуйте выход с водителем." :
+        key === "riga" ? "Riga Central Station and the international coach station are separate pickup points. Send your train or coach number and agree on an exit with the driver." :
+        "For a train arrival, send the train number and agree on an exit at Warszawa Centralna. For flights, check your ticket for WAW or WMI before choosing the pickup point."
+    };
+  }
   if (lang === "ru" && key === "warsaw") {
     const [economy, byn] = routeFares.warsaw[0];
     const minivan = routeFares.warsaw[4][0];
@@ -2334,8 +2375,9 @@ function geoLocationPage(lang,place) {
   const regional = regionalCountries.has(place.country);
   const locationFact = (isAirport ? place.facts : place.pickup)[lang];
   const fareKey = place.id === "tallinn" ? "tallinn" : airportFareRoutes[place.id];
-  const fareSummary = place.id === "tallinn" ? { title: geoText(t.cityTitle,opts)+" · "+startingFare(lang,fareKey)+" | ComfortLine", description: geoText(t.cityH1,opts)+". "+startingFare(lang,fareKey)+". "+fareCopy[lang][4] } : place.id === "vno" && vilniusSearchCopy[lang] ? vilniusSummary(lang,true)
-    : fareKey ? regionalFareSeo(lang,place,fareKey) : null;
+  const plan = airportPlan(lang,place.id);
+  const fareSummary = plan || (place.id === "tallinn" ? { title: geoText(t.cityTitle,opts)+" · "+startingFare(lang,fareKey)+" | ComfortLine", description: geoText(t.cityH1,opts)+". "+startingFare(lang,fareKey)+". "+fareCopy[lang][4] } : place.id === "vno" && vilniusSearchCopy[lang] ? vilniusSummary(lang,true)
+    : fareKey ? regionalFareSeo(lang,place,fareKey) : null);
   const title=fareSummary?.title ?? (geoText(isAirport?t.airportTitle:t.cityTitle,opts)+" | byComfortLine");
   const description=fareSummary?.description ?? (regional ? `${originLabel(lang,place)} → ${minskDestination.names[lang]}. ${locationFact}` : geoText(isAirport?t.airportMeta:t.cityMeta,opts));
   const h1=geoText(isAirport?t.airportH1:t.cityH1,opts);
@@ -2384,6 +2426,7 @@ function geoLocationPage(lang,place) {
         </div>${atlasPlate(lang,place)}${quickBooking(lang,place.parent,name)}
       </div>
     </section>
+    ${plan?.html || ""}
     ${fareKey ? fareTable(lang,fareKey) : ""}
     ${place.id === "vno" ? vilniusTripPlanner(lang,place.id) : ""}
     <section class="section geo-airport-landmark-section" aria-label="${esc(t.arrival)}">${landmarkImage}</section>
@@ -2444,14 +2487,14 @@ function geoLocationPage(lang,place) {
 
 function cityPickupLinks(lang, key) {
   const russian = lang === "ru";
-  const airports = key === "warsaw" ? [["waw", "Шопен (WAW)"], ["wmi", "Модлин (WMI)"]] :
-    [["vno", russian ? "Аэропорт Вильнюса (VNO)" : "Vilnius Airport (VNO)"]];
-  const city = key === "warsaw" ? "Варшавы" : "Вильнюса";
+  const airports = Object.keys(airportNames).filter(id=>airportFareRoutes[id]===key)
+    .map(id=>[id,(russian ? "Аэропорт " + airportNames[id][0] : airportNames[id][1] + " Airport") + " (" + id.toUpperCase() + ")"]);
+  const city = {vilnius:["Вильнюса","Vilnius"],warsaw:["Варшавы","Warsaw"],riga:["Риги","Riga"]}[key][russian?0:1];
   const airportLinks = airports.map(([id, label]) => `<a href="${geoPath(lang,id)}">${label}</a>`).join(" · ");
   return `<nav class="section geo-related" aria-label="${russian ? "Планирование поездки" : "Plan your pickup"}">
     <h2>${russian ? "Откуда вы едете?" : "Where are you starting from?"}</h2>
     <p><a href="#pickup-options">${russian ? "Из города: адрес или вокзал" : "City pickup: address or station"}</a> ·
-    <a href="#city-route-fares">${russian ? "Цены на такси из " + city + " в Минск" : "Vilnius to Minsk taxi fares"}</a></p>
+    <a href="#city-route-fares">${russian ? "Цены на такси из " + city + " в Минск" : city + " to Minsk taxi fares"}</a></p>
     <p>${russian ? "Прилетаете самолётом? Выберите место встречи:" : "Arriving by plane? Choose your airport pickup:"} ${airportLinks}</p>
   </nav>`;
 }
@@ -2464,7 +2507,7 @@ function routePage(lang, key) {
   const description = seo.description;
   const faqSchema = { "@type": "FAQPage", mainEntity: [...seo.faqs, ...l.faqs].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
   const schema = { "@context": "https://schema.org", "@graph": [businessSchema(lang, canonical), { "@type": "Service", name: h1, serviceType: "Private cross-border airport transfer and chauffeur-driven intercity taxi", description: seo.intro, provider: { "@id": base + "/#business" }, areaServed: [l.fromNames[key], "Minsk"], url: canonical }, { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: l.nav.routes, item: `${base}/${lang}/` }, { "@type": "ListItem", position: 2, name: l.routeNames[key], item: canonical }] }, faqSchema] };
-  const priorityRoute = (key === "vilnius" && ["ru","en"].includes(lang)) || (key === "warsaw" && lang === "ru");
+  const priorityRoute = ["vilnius","warsaw","riga"].includes(key) && ["ru","en"].includes(lang);
   if (priorityRoute) {
     const service = schema["@graph"].find(item => item["@type"] === "Service");
     const classes = fareCopy[lang][3].split("|");
@@ -2562,6 +2605,7 @@ if (["bycomfortline.com", "www.bycomfortline.com"].includes(location.hostname)) 
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
   window.gtag("js", new Date());
+  window.gtag("config", "G-8KRPFYH7RZ", { send_page_view: false });
   window.gtag("config", "G-4P26GE2YPD");
   const tag = document.createElement("script");
   tag.async = true;
@@ -2672,12 +2716,12 @@ const sitemapEntries = [
   ...geoPlaces.flatMap(place => Object.keys(locale).map(lang => {
     const url=base+geoPath(lang,place);
     const alternates=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+geoPath(code,place)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${place.country === "EE" ? "2026-12-09" : seoLastmod}</lastmod>${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${base+geoPath("en",place)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${airportPlan(lang,place.id) ? "2026-12-19" : place.country === "EE" ? "2026-12-09" : seoLastmod}</lastmod>${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${base+geoPath("en",place)}"/></url>`;
   })),
   ...Object.keys(routes).flatMap(key => Object.keys(locale).map(lang => {
     const url = `${base}${routePath(lang, key)}`;
     const localized = Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}${routePath(code, key)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${["vilnius","warsaw"].includes(key) ? "2026-12-18" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${["ru","en"].includes(lang) && (key==="riga" || (key==="warsaw" && lang==="en")) ? "2026-12-19" : ["vilnius","warsaw"].includes(key) ? "2026-12-18" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
   }))
 ];
 
