@@ -668,7 +668,12 @@ function cityRouteSeo(lang, key) {
     en: ["How long does a taxi from Vilnius to Minsk take?", "The city-to-city journey covers about 175 km. Allow roughly 2.5–5 hours and extra time for border queues. For a flight from Minsk National Airport (MSQ), select the airport as your destination and include your flight time so the driver can plan the pickup."]
   };
   const faqs = seo.faqs.map(([q, a]) => [q, q === t.priceQuestion ? answer : a]);
-  if (timing[lang]) faqs.unshift(timing[lang]);
+  if (timing[lang]) {
+    const pickupTime = lang === "ru"
+      ? ["По какому времени указывать выезд из Вильнюса в Минск?", "Укажите местное время Вильнюса и дату встречи. Например, если поезд прибывает в 23:50, а машину вы хотите к 00:15, выберите уже следующий день. Если нужно быть в Минске к определённому часу, отдельно укажите этот час по минскому времени и оставьте запас на границу."]
+      : ["Which time should I use for a Vilnius pickup?", "Use the local date and time in Vilnius. If your train arrives at 23:50 and you want a pickup at 00:15, choose the following date. Give any arrival deadline separately in Minsk local time and allow extra time for border checks."];
+    faqs.unshift(timing[lang], pickupTime);
+  }
   const snippets = {
     en: `Vilnius to Minsk taxi from €${economy} per car or €${minivan} for a private minivan. Pickup at your hotel, station or VNO airport. Final fare confirmed in BYN.`,
     ru: `Трансфер Вильнюс — Минск от ${economy} € за машину, минивэн от ${minivan} €. Встреча у отеля, на вокзале или в аэропорту VNO. Оплата только в BYN.`
@@ -1867,7 +1872,7 @@ function routeIntentDetails(lang, key) {
 function routeEditorial(lang, key) {
   const seo = cityRouteSeo(lang,key), ui = routeSeo[lang].ui;
   return `<section class="route-editorial section" id="route-guide">
-    <div class="section-head"><span class="eyebrow">${esc(ui.overview)}</span><h2>${esc(ui.overview)}: ${esc(locale[lang].routeNames[key])}</h2>${(key === "vilnius" && vilniusSearchCopy[lang]) || (key === "warsaw" && lang === "ru") ? "" : `<p>${esc(seo.intro)}</p>`}</div>
+    <div class="section-head"><span class="eyebrow">${esc(ui.overview)}</span><h2>${esc(ui.overview)}: ${esc(locale[lang].routeNames[key])}</h2>${(key === "vilnius" && vilniusSearchCopy[lang]) || (["warsaw","riga"].includes(key) && ["ru","en"].includes(lang)) ? "" : `<p>${esc(seo.intro)}</p>`}</div>
     <div class="route-editorial-grid">
       <article><span class="route-detail-symbol" aria-hidden="true">⌖</span><h3>${esc(ui.pickup)}</h3><p>${esc(seo.pickupText)}</p></article>
       <article id="airport-pickup"><span class="route-detail-symbol" aria-hidden="true">✈</span><h3>${esc(ui.airport)}</h3><p>${esc(seo.airportText)}</p></article>
@@ -2721,7 +2726,7 @@ const sitemapEntries = [
   ...Object.keys(routes).flatMap(key => Object.keys(locale).map(lang => {
     const url = `${base}${routePath(lang, key)}`;
     const localized = Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}${routePath(code, key)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${["ru","en"].includes(lang) && (key==="riga" || (key==="warsaw" && lang==="en")) ? "2026-12-19" : ["vilnius","warsaw"].includes(key) ? "2026-12-18" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${["ru","en"].includes(lang) && (key==="vilnius" || key==="riga" || (key==="warsaw" && lang==="en")) ? "2026-12-19" : ["vilnius","warsaw"].includes(key) ? "2026-12-18" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
   }))
 ];
 
