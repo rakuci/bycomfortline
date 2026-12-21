@@ -1126,6 +1126,7 @@ function businessSchema(lang, url) {
       addressCountry: "BY"
     },
     sameAs: [
+      reviewProfiles.google, reviewProfiles.tripadvisor,
       "https://www.instagram.com/transfer_comfortline/",
       "https://t.me/transfer_comfortline",
       "https://m.me/103816619260365",
@@ -1540,9 +1541,49 @@ function longDistancePage(lang){
     body,schema,routeKey:"vilnius",originOverride:"",destinationOverride:"",ogImage:cityPhotoPreviewUrl("minsk")});
 }
 
+const reviewProfiles = {
+  google: "https://www.google.com/maps?cid=8221901216004637668",
+  tripadvisor: "https://www.tripadvisor.com/Attraction_Review-g294448-d34505679-Reviews-ComfortLine-Minsk_Minsk_Region.html"
+};
 const passengerReviews = [
+  {author:"Малена Асе",date:"2026-12-21",source:"google",link:"xDCWRpyaKhkr9AiKA",text:{
+    ru:"Малена рассказала, что Евгений уже ждал их в аэропорту. Ей понравились чистота машины и комфортная поездка до самого дома.",
+    en:"Malena said Evgeny was already waiting at the airport. She appreciated the clean car and comfortable ride all the way home.",
+    pl:"Malena napisała, że Jewgienij już czekał na lotnisku. Doceniła czyste auto i wygodną podróż pod sam dom.",
+    lt:"Malena pasakojo, kad Jevgenijus jau laukė oro uoste. Jai patiko švarus automobilis ir patogi kelionė iki pat namų.",
+    lv:"Malena rakstīja, ka Jevgeņijs jau gaidīja lidostā. Viņai patika tīrais auto un ērtais brauciens līdz pat mājām.",
+    de:"Malena berichtete, dass Jewgeni schon am Flughafen wartete. Sie lobte das saubere Auto und die bequeme Fahrt bis nach Hause.",
+    fr:"Malena raconte qu’Evgueni les attendait déjà à l’aéroport. Elle a apprécié la propreté de la voiture et le confort du trajet jusqu’à la maison."
+  }},
+  {author:"Darya Ch",date:"2026-12-19",source:"google",link:"RYFAuY5Bi6Vw5TM76",origin:"vilnius",text:{
+    ru:"Дарья ехала из Вильнюса в Минск с Евгением. Она отметила его аккуратное вождение и тактичность. В тот день границу прошли без задержек.",
+    en:"Darya appreciated Evgeny’s careful driving and considerate manner on her trip from Vilnius to Minsk. She reported no delays at the border that day.",
+    pl:"Podczas podróży z Wilna do Mińska Daria doceniła ostrożną jazdę i takt Jewgienija. Tego dnia na granicy nie było opóźnień.",
+    lt:"Keliaudama iš Vilniaus į Minską Darja įvertino atsargų Jevgenijaus vairavimą ir taktiškumą. Tą dieną sieną kirto be trukdžių.",
+    lv:"Braucienā no Viļņas uz Minsku Darja novērtēja Jevgeņija uzmanīgo braukšanu un taktiskumu. Todien robežu šķērsoja bez kavēšanās.",
+    de:"Auf der Fahrt von Vilnius nach Minsk schätzte Darja Jewgenis umsichtige Fahrweise und seine rücksichtsvolle Art. An diesem Tag gab es an der Grenze keine Verzögerungen.",
+    fr:"Sur le trajet de Vilnius à Minsk, Darya a apprécié la conduite prudente et la discrétion d’Evgueni. Ce jour-là, le passage de la frontière s’est fait sans retard."
+  }},
+  {author:"Sandra Glinka",date:"2026-12-14",source:"google",link:"es16YBhgpya7P8dt5",text:{
+    ru:"Сандра поблагодарила команду за помощь и подробные объяснения. Ей особенно понравилась чистота автомобиля.",
+    en:"Sandra appreciated the team’s help and clear explanations. She also singled out the cleanliness of the car.",
+    pl:"Sandra doceniła pomoc i jasne wyjaśnienia zespołu. Zwróciła też uwagę na czystość samochodu.",
+    lt:"Sandra padėkojo komandai už pagalbą ir aiškius paaiškinimus. Ji taip pat pagyrė automobilio švarą.",
+    lv:"Sandra pateicās komandai par palīdzību un skaidrajiem paskaidrojumiem. Viņa uzslavēja arī automašīnas tīrību.",
+    de:"Sandra lobte die Hilfe und die verständlichen Erklärungen des Teams. Auch das saubere Auto fiel ihr positiv auf.",
+    fr:"Sandra a apprécié l’aide de l’équipe et la clarté des explications. Elle a aussi souligné la propreté du véhicule."
+  }},
+  {id:"1071614783",author:"Vitali B",date:"2026-08-05",origin:"warsaw",text:{
+    ru:"Виталий рассказал, что после долгого перелёта через Атлантику поездка из Варшавы в Минск с семьёй стала для него настоящим отдыхом.",
+    en:"Vitali described the drive from Warsaw to Minsk with his family as a welcome rest after a long transatlantic flight.",
+    pl:"Dla Witalija podróż z rodziną z Warszawy do Mińska była chwilą wytchnienia po długim locie przez Atlantyk.",
+    lt:"Vitalijus pasakojo, kad po ilgo skrydžio per Atlantą keliaudamas su šeima iš Varšuvos į Minską galėjo pailsėti.",
+    lv:"Vitālijs stāsta, ka brauciens ar ģimeni no Varšavas uz Minsku ļāva atpūsties pēc garā lidojuma pāri Atlantijas okeānam.",
+    de:"Vitali empfand die Fahrt mit seiner Familie von Warschau nach Minsk nach einem langen Transatlantikflug als erholsam.",
+    fr:"Vitali a trouvé le trajet en famille de Varsovie à Minsk reposant après un long vol transatlantique."
+  }},
 {
-  "author": "Анна Максимович",
+  "author": "Анна Максимович", "link": "LuwZPKYjkFJobVc37",
   "date": "2026-09-13",
   "source": "google",
   "origin": "kaunas",
@@ -1557,7 +1598,7 @@ const passengerReviews = [
   }
 },
 {
-  "author": "Максим Максимович",
+  "author": "Максим Максимович", "link": "aWoYabSG1i4APass6",
   "date": "2026-09-13",
   "source": "google",
   "origin": "kaunas",
@@ -1572,7 +1613,7 @@ const passengerReviews = [
   }
 },
 {
-  "author": "Arnold Petkow",
+  "author": "Arnold Petkow", "link": "VyFfXEmwfyK6dbEh9",
   "date": "2026-07-01",
   "source": "google",
   "text": {
@@ -1602,23 +1643,28 @@ const reviewLabels = {
   fr:["Avis des passagers","Lire l’avis original sur Tripadvisor"]
 };
 const googleReviewLabels = {
-  "en": "Reviews on Google Maps",
-  "ru": "Отзывы на Google Картах",
-  "pl": "Opinie w Mapach Google",
-  "lt": "Atsiliepimai „Google“ žemėlapiuose",
-  "lv": "Atsauksmes pakalpojumā Google Maps",
-  "de": "Rezensionen auf Google Maps",
-  "fr": "Avis sur Google Maps"
+  en:"Read on Google Maps", ru:"Читать на Google Картах", pl:"Przeczytaj w Mapach Google",
+  lt:"Skaityti „Google“ žemėlapiuose", lv:"Lasīt pakalpojumā Google Maps",
+  de:"Auf Google Maps lesen", fr:"Lire sur Google Maps"
 };
+function reviewRouteLink(lang,key) {
+  if (!key) return "";
+  const isCity = Object.hasOwn(routes,key);
+  const href = isCity ? routePath(lang,key) : geoPath(lang,key);
+  const label = isCity ? locale[lang].routeNames[key] : geoIds.get(key).names[lang] + " – " + minskDestination.names[lang];
+  return `<p><a href="${href}">${esc(label)}</a></p>`;
+}
 function passengerReviewSection(lang,origin) {
-  const reviews = origin ? passengerReviews.filter(review => review.origin === origin) : passengerReviews;
+  const reviews = origin ? passengerReviews.filter(review => review.origin === origin) : [...passengerReviews].sort((a,b)=>b.date.localeCompare(a.date));
   if (!reviews.length) return "";
   const [heading,source] = reviewLabels[lang];
   const dateFormat = new Intl.DateTimeFormat(lang,{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
-  return `<section class="section" id="passenger-reviews"><h2>${esc(heading)}</h2><div class="geo-detail-grid">${reviews.map(review => {
+  return `<section class="section" id="passenger-reviews"><h2>${esc(heading)}</h2>
+    <p><a href="${reviewProfiles.google}">Google Maps</a> · <a href="${reviewProfiles.tripadvisor}">Tripadvisor</a></p>
+    <div class="geo-detail-grid"${reviews.length===1 ? ' style="grid-template-columns:1fr"' : ""}>${reviews.map(review => {
     const google = review.source === "google";
-    const url = google ? "https://search.google.com/local/reviews?placeid=ChIJ30e6Nk2vHygR5ANPLpgPGnI" : `https://www.tripadvisor.com/ShowUserReviews-g294448-d34505679-r${review.id}-ComfortLine-Minsk_Minsk_Region.html`;
-    return `<article class="geo-detail-card"><h3>${esc(review.author)}</h3><time datetime="${review.date}">${esc(dateFormat.format(new Date(review.date)))}</time><p>${esc(review.text[lang])}</p><a href="${url}">${esc(google ? googleReviewLabels[lang] : source)}</a></article>`;
+    const url = google ? `https://maps.app.goo.gl/${review.link}` : `https://www.tripadvisor.com/ShowUserReviews-g294448-d34505679-r${review.id}-ComfortLine-Minsk_Minsk_Region.html`;
+    return `<article class="geo-detail-card"><h3>${esc(review.author)}</h3>${google ? '<span aria-label="5/5">★★★★★</span> · ' : ""}<time datetime="${review.date}">${esc(dateFormat.format(new Date(review.date)))}</time><p>${esc(review.text[lang])}</p>${origin ? "" : reviewRouteLink(lang,review.origin)}<a href="${esc(url)}">${esc(google ? googleReviewLabels[lang] : source)}</a></article>`;
   }).join("")}</div></section>`;
 }
 
@@ -2536,6 +2582,7 @@ function routePage(lang, key) {
     </section>
     <section class="facts-section"><article><span>${icons.pin}</span><div><small>${esc(l.facts.distance)}</small><strong>${r.distance}</strong></div></article><article><span class="clock">◷</span><div><small>${esc(l.facts.time)}</small><strong>${r.time}</strong><em>${esc(l.facts.note)}</em></div></article><article><span class="plane">✈</span><div><small>${esc(l.facts.airport)}</small><strong>${r.airport}</strong></div></article></section>
     ${routeEditorial(lang, key)}
+    ${passengerReviewSection(lang,key)}
     ${countryDepartures(lang,origin)}
     ${destinationCardList(lang,coreOriginProfiles.find(origin=>origin.id===key))}
     ${returnTripInfo(lang,key)}
@@ -2695,7 +2742,7 @@ const sitemapEntries = [
     return `<url><loc>${url}</loc><lastmod>2026-11-03</lastmod>${alts}<xhtml:link rel="alternate" hreflang="x-default" href="${base+guidePath("en")}"/></url>`;
   }),
   `<url><loc>${base}/</loc><lastmod>2026-12-05</lastmod></url>`,
-  ...Object.keys(locale).map(lang => `<url><loc>${base}/${lang}/</loc><lastmod>${["ru","en"].includes(lang) ? "2026-12-15" : seoLastmod}</lastmod>${Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}/${code}/"/>`).join("")}<xhtml:link rel="alternate" hreflang="x-default" href="${base}/"/></url>`),
+  ...Object.keys(locale).map(lang => `<url><loc>${base}/${lang}/</loc><lastmod>2026-12-21</lastmod>${Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}/${code}/"/>`).join("")}<xhtml:link rel="alternate" hreflang="x-default" href="${base}/"/></url>`),
   ...Object.keys(locale).map(lang=>{
     const url=base+destinationIndexPath(lang);
     const alternates=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+destinationIndexPath(code)}"/>`).join("");
@@ -2721,12 +2768,12 @@ const sitemapEntries = [
   ...geoPlaces.flatMap(place => Object.keys(locale).map(lang => {
     const url=base+geoPath(lang,place);
     const alternates=Object.keys(locale).map(code=>`<xhtml:link rel="alternate" hreflang="${code}" href="${base+geoPath(code,place)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${airportPlan(lang,place.id) ? "2026-12-19" : place.country === "EE" ? "2026-12-09" : seoLastmod}</lastmod>${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${base+geoPath("en",place)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${place.id==="kaunas" ? "2026-12-21" : airportPlan(lang,place.id) ? "2026-12-19" : place.country === "EE" ? "2026-12-09" : seoLastmod}</lastmod>${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${base+geoPath("en",place)}"/></url>`;
   })),
   ...Object.keys(routes).flatMap(key => Object.keys(locale).map(lang => {
     const url = `${base}${routePath(lang, key)}`;
     const localized = Object.keys(locale).map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${base}${routePath(code, key)}"/>`).join("");
-    return `<url><loc>${url}</loc><lastmod>${["ru","en"].includes(lang) && (key==="vilnius" || key==="riga" || (key==="warsaw" && lang==="en")) ? "2026-12-19" : ["vilnius","warsaw"].includes(key) ? "2026-12-18" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
+    return `<url><loc>${url}</loc><lastmod>${["vilnius","warsaw"].includes(key) ? "2026-12-21" : key==="riga" && ["ru","en"].includes(lang) ? "2026-12-19" : seoLastmod}</lastmod>${localized}<xhtml:link rel="alternate" hreflang="x-default" href="${base}${routePath("en", key)}"/></url>`;
   }))
 ];
 
